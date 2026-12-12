@@ -5,7 +5,7 @@ import { userRoutes } from "./users.routes";
 import { authRoutes } from "./auth.routes";
 import { productRoutes } from "./products.routes";
 import { invitationsRoutes} from "./invitations.routes";
-import { subCategoryRoutes } from "./subCategory.routes";
+import { subCategoryRoutes } from "./categories.routes";
 
 export const routes = () => {
     const router = Router();

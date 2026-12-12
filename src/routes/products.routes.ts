@@ -6,6 +6,8 @@ export const productRoutes = () => {
   const router = Router();
   const controller = productsController;
 
+  router.get("/explore", controller.getExploreProducts);
+  
   router.use([auth.validateJWT]);
 
   router.post("/", controller.createProduct);
