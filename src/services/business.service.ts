@@ -425,6 +425,122 @@ const updateBusinessUserRole = async (businessUserId: string, role: UserRole) =>
   });
 }
 
+type ProductSortField = "name" | "rating";
+type SortDirection = "asc" | "desc";
+
+type GetExploreProductsParams = {
+  offset: number;
+  limit: number;
+  category?: string;
+  name?: string;
+  rating?: string;
+  sortBy?: ProductSortField;
+  sortOrder?: SortDirection;  
+}; 
+//TODO: Improve pagination and sorting logic for explore business to 
+// avoid performance issues with large datasets. Consider using cursor-based pagination and indexing for better performance.
+const getExploreBusiness = async (params: GetExploreProductsParams) => {
+  const where: any = {
+    active: true,
+  };
+
+  if (params.name) {
+    where.name = {
+      contains: params.name,
+      mode: "insensitive",
+    };
+  }
+
+  if (params.category && params.category !== "all") {
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    const categoryMatches: any[] = [
+      { slug: params.category },
+      { name: { contains: params.category, mode: "insensitive" } },
+    ];
+
+    if (uuidPattern.test(params.category)) {
+      categoryMatches.unshift({ category_id: params.category });
+    }
+
+    where.Products = {
+      some: {
+        active: true,
+        subCategories: {
+          active: true,
+          category: {
+            active: true,
+            OR: categoryMatches,
+          },
+        },
+      },
+    };
+  }
+
+  if (params.rating) {
+    where.BusinessRatings = {
+      some: {
+        active: true,
+        score: {
+          gte: parseFloat(params.rating),
+        },
+      },
+    };
+  }
+
+  const include = {
+    BusinessRatings: {
+      where: { active: true },
+      select: { score: true },
+    },
+  };
+
+  let businesses = await prisma.business.findMany({
+    where,
+    include,
+  });
+
+  const mappedBusinesses = businesses.map((business) => {
+    const rating =
+      business.BusinessRatings.length > 0
+        ? business.BusinessRatings.reduce((sum, item) => sum + item.score, 0) /
+          business.BusinessRatings.length
+        : null;
+
+    const { BusinessRatings, ...businessData } = business;
+
+    return {
+      ...businessData,
+      rating,
+    };
+  });
+
+  if (params.sortBy === "rating") {
+    const direction = params.sortOrder === "asc" ? 1 : -1;
+    mappedBusinesses.sort(
+      (a, b) =>
+        direction *
+        (((a.rating ?? 0) as number) - ((b.rating ?? 0) as number)),
+    );
+  } else if (params.sortBy === "name") {
+    const direction = params.sortOrder === "desc" ? -1 : 1;
+    mappedBusinesses.sort(
+      (a, b) => direction * a.name.localeCompare(b.name, "es"),
+    );
+  } else {
+    mappedBusinesses.sort(
+      (a, b) =>
+        b.created_at.getTime() - a.created_at.getTime(),
+    );
+  }
+
+  const total = mappedBusinesses.length;
+  const data = mappedBusinesses.slice(params.offset, params.offset + params.limit);
+
+  return { data, total };
+};
+
 export default {
   registerBusiness,
   checkUserEmail,
@@ -436,4 +552,5 @@ export default {
   deleteBusiness,
   getBusinessUsers,
   updateBusinessUserRole,
+  getExploreBusiness,
 };
