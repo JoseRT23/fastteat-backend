@@ -25,7 +25,7 @@ enum OrderStatus {
 const getOrders = (req: Request, res: Response, next: NextFunction) => {
   const page = parseInt(req.query.page as string) || 1;
   const limit = parseInt(req.query.pageSize as string) || 10;
-  const status = (req.query.status as OrderStatus) || "PENDING";
+  const status = (req.query.status as OrderStatus) || undefined;
   const sort = (req.query.sort as "asc" | "desc") || "desc";
 
   const params = {
@@ -38,17 +38,18 @@ const getOrders = (req: Request, res: Response, next: NextFunction) => {
   };
 
   orderService
-    .getOrders(params)
-    .then((orders) =>
-      res.json({
-        page: page,
-        limit: limit,
-        total: orders.total,
-        totalPages: Math.ceil(orders.total / limit),
-        data: orders.data,
-      }),
-    )
-    .catch((error) => next(error));
+  .getOrders(params)
+  .then((orders) =>
+    res.json({
+      page,
+      limit,
+      total: orders.total,
+      totalPages: Math.ceil(orders.total / limit),
+      data: orders.data,
+      counts: orders.counts,
+    }),
+  )
+  .catch((error) => next(error));
 };
 
 const createOrder = (req: Request, res: Response, next: NextFunction) => {
