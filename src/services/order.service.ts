@@ -50,9 +50,10 @@ type GetOrdersParams = {
   userId?: string;
   offset: number;
   limit: number;
-  status: OrderStatus;
+  status?: OrderStatus;
   sort: "asc" | "desc";
 };
+
 const getOrders = async ({
   businessId,
   userId,
@@ -61,48 +62,76 @@ const getOrders = async ({
   status,
   sort,
 }: GetOrdersParams) => {
-  if (!Object.values(OrderStatus).includes(status)) {
+  if (status && !Object.values(OrderStatus).includes(status)) {
     throw CustomError.badRequest("Estado de orden inválido");
   }
 
-  const where = {
+  const baseWhere = {
     ...(userId && !businessId
       ? { user_id: userId }
       : { business_id: businessId }),
-    ...(status && { status }),
   };
 
-  const orders = await prisma.order.findMany({
-    where,
-    orderBy: {
-      created_at: sort,
-    },
-    skip: offset,
-    take: limit,
-    include: {
-      user: {
-        select: {
-          name: true,
-        },
-      },
-      items: {
-        select: {
-          product_name: true,
-          unit_price: true,
-          quantity: true,
-          subtotal: true,
-        },
-      },
-    },
-  });
+  const where = {
+    ...baseWhere,
+    ...(status ? { status } : {}),
+  };
 
-  const total = await prisma.order.count({
-    where,
+  const [orders, total, groupedCounts] = await Promise.all([
+    prisma.order.findMany({
+      where,
+      orderBy: {
+        created_at: sort,
+      },
+      skip: offset,
+      take: limit,
+      include: {
+        user: {
+          select: {
+            name: true,
+          },
+        },
+        items: {
+          select: {
+            order_item_id: true,
+            product_id: true,
+            product_name: true,
+            unit_price: true,
+            quantity: true,
+            subtotal: true,
+          },
+        },
+      },
+    }),
+
+    prisma.order.count({
+      where,
+    }),
+
+    prisma.order.groupBy({
+      by: ["status"],
+      where: baseWhere,
+      _count: {
+        status: true,
+      },
+    }),
+  ]);
+
+  const counts = {
+    PENDING: 0,
+    ACCEPTED: 0,
+    DELIVERED: 0,
+    CANCELLED: 0,
+  };
+
+  groupedCounts.forEach((item) => {
+    counts[item.status] = item._count.status;
   });
 
   return {
     total,
     data: orders,
+    counts,
   };
 };
 
