@@ -7,6 +7,7 @@ export const businessRoutes = () => {
   const controller = businessController;
 
   router.get("/check-user", controller.checkUserEmail);
+  router.get("/explore", controller.getExploreBusiness);
   router.post("/register", controller.registerBusiness);
   router.post("/invite-user", auth.validateJWT, controller.inviteUser);
   

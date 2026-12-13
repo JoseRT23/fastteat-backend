@@ -148,6 +148,39 @@ class BusinessController {
     await businessService.updateBusinessUserRole(businessUserId, role);
     return res.status(200).json({message: "Rol actualizado"});
   }
+
+  async getExploreBusiness(req: Request, res: Response, next: NextFunction) {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.pageSize as string) || 10;
+      const query = {
+        category: (req.query.category as string) || undefined,
+        name: (req.query.name as string) || undefined,
+        rating: (req.query.rating as string) || undefined,
+        sortBy: (req.query.sortBy as "name" | "rating") || undefined,
+        sortOrder: (req.query.sortOrder as "asc" | "desc") || undefined,
+      } 
+
+      const params = {
+        offset: (page - 1) * limit,
+        limit,
+        ...query,
+      };
+
+      const business = await businessService.getExploreBusiness(params);
+
+      return res.json({
+        page,
+        limit,
+        total: business.total,
+        totalPages: Math.ceil(business.total / limit),
+        data: business.data,
+      });
+    } catch (error: any) {
+      next(error);
+    }
+  }
+
 }
 
 export const businessController = new BusinessController();
