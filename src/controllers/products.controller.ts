@@ -117,7 +117,7 @@ class ProductsController {
 
       return res.json({
         page,
-        limit,
+        pageSize:limit,
         total: products.total,
         totalPages: Math.ceil(products.total / limit),
         data: products.data,
