@@ -171,7 +171,7 @@ class BusinessController {
 
       return res.json({
         page,
-        limit,
+        pageSize: limit,
         total: business.total,
         totalPages: Math.ceil(business.total / limit),
         data: business.data,
