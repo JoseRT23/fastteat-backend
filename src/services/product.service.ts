@@ -138,6 +138,7 @@ type GetExploreProductsParams = {
   offset: number;
   limit: number;
   category?: string;
+  business?: string;
   name?: string;
   minPrice?: string;
   maxPrice?: string;
@@ -150,6 +151,15 @@ const getExploreProducts = async (params: GetExploreProductsParams) => {
   const where: any = {
     active: true,
   };
+
+  if (params.business) {
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (uuidPattern.test(params.business)) {
+      where.business_id = params.business;
+    }
+  }
 
   if (params.name) {
     where.OR = [
@@ -169,6 +179,7 @@ const getExploreProducts = async (params: GetExploreProductsParams) => {
       }
     ]
   }
+
   if (params.category && params.category !== "all") {
     where.subCategories = {
       category: {
