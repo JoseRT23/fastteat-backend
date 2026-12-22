@@ -431,6 +431,7 @@ type SortDirection = "asc" | "desc";
 type GetExploreProductsParams = {
   offset: number;
   limit: number;
+  businessId?: string;
   category?: string;
   name?: string;
   rating?: string;
@@ -443,6 +444,26 @@ const getExploreBusiness = async (params: GetExploreProductsParams) => {
   const where: any = {
     active: true,
   };
+  const select = {
+    business_id: true,
+    name: true,
+    mobile: true,
+    address: true,
+    created_at: true,
+    BusinessRatings: {
+      where: { active: true },
+      select: { score: true },
+    },
+  };  
+
+  if (params.businessId) {
+    const UUID_REGEX =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (UUID_REGEX.test(params.businessId)) {
+      where.business_id = params.businessId;
+    }
+  }
 
   if (params.name) {
     where.name = {
@@ -489,16 +510,9 @@ const getExploreBusiness = async (params: GetExploreProductsParams) => {
     };
   }
 
-  const include = {
-    BusinessRatings: {
-      where: { active: true },
-      select: { score: true },
-    },
-  };
-
   let businesses = await prisma.business.findMany({
     where,
-    include,
+    select,
   });
 
   const mappedBusinesses = businesses.map((business) => {

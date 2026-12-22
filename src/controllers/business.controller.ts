@@ -155,6 +155,7 @@ class BusinessController {
       const limit = parseInt(req.query.pageSize as string) || 10;
       const query = {
         category: (req.query.category as string) || undefined,
+        businessId: (req.query.businessId as string) || undefined,
         name: (req.query.name as string) || undefined,
         rating: (req.query.rating as string) || undefined,
         sortBy: (req.query.sortBy as "name" | "rating") || undefined,
