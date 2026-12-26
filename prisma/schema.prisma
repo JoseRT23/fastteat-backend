@@ -23,6 +23,8 @@ model Business {
   latitude              Decimal? @db.Decimal(10, 7)
   longitude             Decimal? @db.Decimal(10, 7)  
   active                Boolean  @default(true) //El negocio existe y está habilitado en la plataforma
+  logo_url              String?
+  banner_url            String?
   menu_url              String?
   timezone              String   @default("America/Bogota")
   default_prep_time     Int      @default(30)  // minutos de preparación de pedidos

@@ -382,7 +382,6 @@ const getOrdersByUser = async (userId: string) => {
     },
     include: {
       items: true,
-      business: true,
     },
   });
 };
