@@ -321,6 +321,7 @@ const getExploreProducts = async (params: GetExploreProductsParams) => {
       product_id: product.product_id,
       business_id: product.business_id,
       name: product.name,
+      image: product.image,
       description: product.description,
       current_price: product.current_price,
       sub_category_id: product.sub_category_id,

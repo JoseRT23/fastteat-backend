@@ -450,6 +450,9 @@ const getExploreBusiness = async (params: GetExploreProductsParams) => {
     mobile: true,
     address: true,
     created_at: true,
+    menu_url: true,
+    logo_url: true,
+    banner_url: true,
     BusinessRatings: {
       where: { active: true },
       select: { score: true },
