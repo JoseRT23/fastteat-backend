@@ -98,7 +98,7 @@ class ProductsController {
       const limit = parseInt(req.query.pageSize as string) || 10;
       const query = {
         category: (req.query.category as string) || undefined,
-        bussiness: (req.query.bussiness as string) || undefined, // Obtener productos por negocio
+        business: (req.query.business as string) || undefined, // Obtener productos por negocio
         name: (req.query.name as string) || undefined,
         minPrice: (req.query.minPrice as string) || undefined,
         maxPrice: (req.query.maxPrice as string) || undefined,
