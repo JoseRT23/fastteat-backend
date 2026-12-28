@@ -153,10 +153,10 @@ const getExploreProducts = async (params: GetExploreProductsParams) => {
   };
 
   if (params.business) {
-    const uuidPattern =
+    const UUID_REGEX =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-    if (uuidPattern.test(params.business)) {
+    if (UUID_REGEX.test(params.business)) {
       where.business_id = params.business;
     }
   }

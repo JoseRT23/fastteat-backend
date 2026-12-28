@@ -13,7 +13,7 @@ async function start() {
         origin: 'http://localhost:5173',
         credentials: true,
         methods: ['GET', 'POST', 'DELETE', 'PATCH'],
-        allowedHeaders: ['Content-Type'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
     }));
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));

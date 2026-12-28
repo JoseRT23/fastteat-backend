@@ -2,8 +2,101 @@ import { NextFunction, Request, Response } from "express";
 import businessService from "../services/business.service";
 import { CustomError } from "../utils/errors/custom.errors";
 import { UserRole } from "../generated/prisma";
+import { deleteBusinessImage, uploadBusinessImage } from "../services/business-image.service";
 
 class BusinessController {
+  async uploadLogo(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.file) throw CustomError.badRequest("Debes adjuntar una imagen.");
+      const result = await uploadBusinessImage({
+        businessId: req.params.business_id,
+        userBusinessId: req.user.business_id ?? undefined,
+        kind: "logo",
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+        buffer: req.file.buffer,
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async uploadBanner(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.file) throw CustomError.badRequest("Debes adjuntar una imagen.");
+      const result = await uploadBusinessImage({
+        businessId: req.params.business_id,
+        userBusinessId: req.user.business_id ?? undefined,
+        kind: "banner",
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+        buffer: req.file.buffer,
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async uploadMenuPage(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.file) throw CustomError.badRequest("Debes adjuntar una imagen.");
+      const result = await uploadBusinessImage({
+        businessId: req.params.business_id,
+        userBusinessId: req.user.business_id ?? undefined,
+        kind: "menu",
+        page: Number(req.params.page),
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+        buffer: req.file.buffer,
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteLogo(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await deleteBusinessImage({
+        businessId: req.params.business_id,
+        userBusinessId: req.user.business_id ?? undefined,
+        kind: "logo",
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteBanner(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await deleteBusinessImage({
+        businessId: req.params.business_id,
+        userBusinessId: req.user.business_id ?? undefined,
+        kind: "banner",
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async deleteMenuPage(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await deleteBusinessImage({
+        businessId: req.params.business_id,
+        userBusinessId: req.user.business_id ?? undefined,
+        kind: "menu",
+        page: Number(req.params.page),
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async registerBusiness(req: Request, res: Response, next: NextFunction) {
     try {
       const result = await businessService.registerBusiness(req.body);
